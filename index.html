@@ -4,18 +4,36 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101311" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Apply the saved theme before first paint so dark mode never flashes white.
+      (function () {
+        var theme = "light";
+        try {
+          theme = localStorage.getItem("theme") === "dark" ? "dark" : "light";
+        } catch (e) {}
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = theme === "dark" ? "#0a0a0a" : "#ffffff";
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+    />
     <meta
       name="description"
-      content="Mayank Singh — software engineer and independent maker. Explore Hello Drawing, RealTimeNote, and AgentSweep: thoughtful tools for the web and beyond."
+      content="Mayank Singh — Software Engineer (Full-stack & DevOps) at IBM. Node.js and Python services, Go for platform infrastructure, Kubernetes on AWS, CI/CD and GitOps, plus products like Recto, Physio with Monica, Hello Drawing, and RealTimeNote."
     />
-    <meta property="og:title" content="Mayank Singh — Engineer & Maker" />
+    <meta property="og:title" content="Mayank Singh — Software & DevOps Engineer" />
     <meta
       property="og:description"
-      content="A little curiosity. A lot of building. Explore the products and work of Mayank Singh."
+      content="Builds software that ships, runs in production, and automates the boring parts."
     />
     <meta property="og:type" content="website" />
-    <title>Mayank Singh — Engineer & Maker</title>
+    <title>Mayank Singh — Software & DevOps Engineer</title>
   </head>
   <body>
     <div id="root"></div>

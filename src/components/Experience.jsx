@@ -1,127 +1,126 @@
-import { useState } from "react";
-import { experiences } from "../data";
-const summaries = [
-  "Building interfaces and integrations for IBM App Connect, from React experiences to hybrid cloud deployments on Kubernetes and OpenShift.",
-  "Built React applications for a Fortune 500 healthcare client, with a focus on state management, role-based access, and fast, responsive interfaces.",
-  "A foundation in computer science, a first React hackathon project, and a third-place finish at the Gujarat Hackathon.",
-];
+import { useRef, useState } from "react";
+import { credentials, experiences, skillGroups } from "../data";
+import Section from "./Section";
+import SkillIcon from "./SkillIcon";
+
+export function Stack() {
+  const body = useRef(null);
+  const lens = useRef(null);
+
+  // A glass "lens" glides to whichever skill the pointer is over.
+  const moveLens = (event) => {
+    const chip = event.target.closest(".skill-chip");
+    if (!chip || !body.current || !lens.current) return;
+    const outer = body.current.getBoundingClientRect();
+    const r = chip.getBoundingClientRect();
+    const el = lens.current;
+    el.style.width = `${r.width + 8}px`;
+    el.style.height = `${r.height + 8}px`;
+    el.style.transform = `translate(${r.left - outer.left - 4}px, ${r.top - outer.top - 4}px)`;
+    el.classList.add("on");
+  };
+  const hideLens = () => lens.current?.classList.remove("on");
+
+  return (
+    <Section id="stack" title="Skills" aside="software engineer · DevOps by habit">
+      <div className="skill-body" ref={body} onPointerOver={moveLens} onPointerLeave={hideLens}>
+        <span className="skill-lens" ref={lens} aria-hidden="true" />
+        {skillGroups.map((group) => (
+          <div className="skill-row" key={group.title}>
+            <span className="skill-label">{group.title}</span>
+            <ul className="skill-chips">
+              {group.items.map(([label, icon]) => (
+                <li className="skill-chip" key={label}>
+                  <SkillIcon name={icon} />
+                  {label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+const logos = { IBM: "IBM", "Deloitte USI": "D." };
+
 export default function Experience() {
   const [expanded, setExpanded] = useState(null);
   return (
-    <>
-      <section
-        className="about-section page-width"
-        id="about"
-        aria-labelledby="about-title"
-      >
-        <div className="about-heading">
-          <p className="eyebrow">
-            <span className="section-index">02 /</span> THE PERSON BEHIND THE
-            PIXELS
-          </p>
-          <h2 id="about-title">
-            Engineer by trade.
-            <br />
-            <span className="muted">Maker by instinct.</span>
-          </h2>
-        </div>
-        <div className="about-copy">
-          <p>
-            I’m Mayank, a software engineer who likes turning “what if” into
-            something you can open, use, and come back to.
-          </p>
-          <p>
-            My work spans enterprise software at IBM and Deloitte, and
-            independent products built around everyday problems. I care about
-            how things work, how they feel, and the small details that make them
-            better.
-          </p>
-          <a
-            className="text-link"
-            href="https://linkedin.com/in/mayanksingh17"
-            target="_blank"
-            rel="noreferrer"
-          >
-            A little more about me ↗
-          </a>
-        </div>
-        <div className="stack-strip">
-          <span className="eyebrow">MY EVERYDAY TOOLKIT</span>
-          <ul>
-            {[
-              "React",
-              "TypeScript",
-              "JavaScript",
-              "Node.js",
-              "Docker",
-              "Kubernetes",
-              "AWS",
-            ].map((skill) => (
-              <li key={skill}>{skill}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
-      <section
-        className="experience-section page-width"
-        id="experience"
-        aria-labelledby="experience-title"
-      >
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">
-              <span className="section-index">03 /</span> ALONG THE WAY
-            </p>
-            <h2 id="experience-title">
-              Where I’ve <span className="muted">built.</span>
-            </h2>
-          </div>
-          <p>
-            Different scales.
-            <br />
-            The same care for the craft.
-          </p>
-        </div>
-        <div className="experience-list">
-          {experiences.map((experience, index) => (
-            <article className="experience-row" key={experience.company_name}>
-              <span className="experience-date">
-                {experience.date}
-                {index === 0 && <span className="current-badge">CURRENT</span>}
-              </span>
-              <div className="experience-body">
-                <button
-                  className="experience-trigger"
-                  aria-expanded={expanded === index}
-                  aria-controls={`experience-detail-${index}`}
-                  onClick={() => setExpanded(expanded === index ? null : index)}
-                >
-                  <span>
-                    <strong>
-                      {index === 0 ? "IBM" : experience.company_name}
-                    </strong>
-                    <span>{experience.title}</span>
-                  </span>
-                  <span className="expand-symbol" aria-hidden="true">
-                    {expanded === index ? "−" : "+"}
-                  </span>
-                </button>
-                <p>{summaries[index]}</p>
-                <div
-                  id={`experience-detail-${index}`}
-                  hidden={expanded !== index}
-                >
-                  <ul className="experience-details">
-                    {experience.details.map((detail) => (
-                      <li key={detail}>{detail}</li>
+    <Section id="experience" title="Experience">
+      <ol className="exp-list">
+        {experiences.map((exp, index) => {
+          const open = expanded === index;
+          return (
+            <li className={`exp ${open ? "open" : ""}`} key={exp.company}>
+              <div className="exp-logo" aria-hidden="true">
+                {logos[exp.company]}
+              </div>
+              <div className="exp-main">
+                <div className="exp-head">
+                  <div>
+                    <h3>{exp.company}</h3>
+                    <span className="exp-role">
+                      {exp.role}
+                      {exp.team !== exp.role && ` · ${exp.team}`}
+                    </span>
+                  </div>
+                  <div className="exp-right">
+                    <span className="exp-date">
+                      {exp.date}
+                      {exp.current && <span className="now-badge">NOW</span>}
+                    </span>
+                    <button
+                      className="chevron"
+                      aria-expanded={open}
+                      aria-controls={`exp-${index}`}
+                      aria-label={`${open ? "Hide" : "Show"} details for ${exp.company}`}
+                      onClick={() => setExpanded(open ? null : index)}
+                    >
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <p className="exp-summary">{exp.summary}</p>
+                <div className="metric-row">
+                  {exp.metrics.map(([value, label]) => (
+                    <div key={label} className="metric">
+                      <strong>{value}</strong>
+                      <span>{label}</span>
+                    </div>
+                  ))}
+                </div>
+                <div id={`exp-${index}`} className="exp-details" hidden={!open}>
+                  <ul>
+                    {exp.details.map((d) => (
+                      <li key={d}>{d}</li>
                     ))}
                   </ul>
+                  <div className="exp-tags">
+                    <span className="skill-label">TECH</span>
+                    <ul className="chip-list">
+                      {exp.tags.map((t) => (
+                        <li key={t}>{t}</li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </div>
-            </article>
-          ))}
-        </div>
-      </section>
-    </>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="credentials">
+        {credentials.map(([name, year]) => (
+          <div key={name} className="credential">
+            <span>{name}</span>
+            <span className="credential-year">{year}</span>
+          </div>
+        ))}
+      </div>
+    </Section>
   );
 }

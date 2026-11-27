@@ -1,6 +1,33 @@
 import { useState } from "react";
+import Section from "./Section";
 
 export function ProductIcon({ type }) {
+  const paths = {
+    drawing: (
+      <>
+        <path d="m8 6 18 18-6 3L5 12Z" />
+        <path d="m23 5 4 4L10 26l-6 2 2-6Z" />
+      </>
+    ),
+    notes: (
+      <>
+        <rect x="6" y="5" width="20" height="22" rx="5" />
+        <path d="M12 11v10m8-10v10" />
+      </>
+    ),
+    recto: (
+      <>
+        <path d="M9 4h10l6 6v18H9Z" />
+        <path d="M19 4v6h6M13 16h8M13 21h6" />
+      </>
+    ),
+    physio: (
+      <>
+        <circle cx="19" cy="6" r="3" />
+        <path d="m10 28 5-9 5 3 1 6M15 19l2-7 6 3 4-2M17 12l-6 2-3 5" />
+      </>
+    ),
+  };
   return (
     <span className={`product-icon icon-${type}`} aria-hidden="true">
       <svg
@@ -11,26 +38,12 @@ export function ProductIcon({ type }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        {type === "drawing" ? (
-          <>
-            <path d="m8 6 18 18-6 3L5 12Z" />
-            <path d="m23 5 4 4L10 26l-6 2 2-6Z" />
-          </>
-        ) : type === "notes" ? (
-          <>
-            <rect x="6" y="5" width="20" height="22" rx="5" />
-            <path d="M12 11v10m8-10v10" />
-          </>
-        ) : (
-          <>
-            <path d="m18 3 2 9 9 3-9 3-3 11-3-10-11-3 11-3Z" />
-            <path d="m25 2 1 4 4 1" />
-          </>
-        )}
+        {paths[type]}
       </svg>
     </span>
   );
 }
+
 function WindowBar({ children, right }) {
   return (
     <div className="window-bar">
@@ -39,155 +52,83 @@ function WindowBar({ children, right }) {
         <i />
         <i />
       </span>
-      <span>{children}</span>
+      <span className="window-url">{children}</span>
       <span className="window-bar-right">{right}</span>
     </div>
   );
 }
+
 function DrawingPreview() {
   const [color, setColor] = useState("#a4dfb7");
+  const swatches = [
+    ["#a4dfb7", "green"],
+    ["#f6c69d", "peach"],
+    ["#b9b0e9", "purple"],
+  ];
   return (
     <div className="drawing-preview product-preview">
       <WindowBar right="↗">hellodrawing.com</WindowBar>
       <div className="drawing-board">
-        <div className="drawing-toolbar" aria-label="Preview color">
-          <span aria-hidden="true">↖</span>
-          <span aria-hidden="true">▢</span>
-          <span aria-hidden="true">○</span>
-          <span aria-hidden="true">↗</span>
-          <span aria-hidden="true">T</span>
-          <span className="tool-selected" aria-hidden="true">
-            ✎
-          </span>
+        <div className="drawing-toolbar" aria-hidden="true">
+          <span>↖</span>
+          <span>▢</span>
+          <span>○</span>
+          <span>↗</span>
+          <span>T</span>
+          <span className="tool-selected">✎</span>
         </div>
         <svg
           className="drawing-art"
           viewBox="0 0 600 320"
           role="img"
-          aria-label="A hand-drawn idea map connecting curiosity, a sketch, and a launch"
+          aria-label="A hand-drawn idea map: what if, make it, ship it"
         >
           <defs>
-            <marker
-              id="arrow"
-              markerWidth="10"
-              markerHeight="10"
-              refX="6"
-              refY="3"
-              orient="auto"
-            >
-              <path
-                d="m0 0 6 3-6 3"
-                fill="none"
-                stroke="#656b61"
-                strokeWidth="1.5"
-              />
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+              <path d="m0 0 6 3-6 3" fill="none" stroke="#656b61" strokeWidth="1.5" />
             </marker>
           </defs>
-          <g
-            fill="none"
-            stroke="#656b61"
-            strokeWidth="1.5"
-            markerEnd="url(#arrow)"
-          >
-            <path d="M196 160c35-12 42-10 70-2" />
-            <path d="M389 160c30-12 39-8 63 3" />
+          <g fill="none" stroke="#656b61" strokeWidth="1.5" markerEnd="url(#arrow)">
+            <path className="draw-path" d="M196 160c35-12 42-10 70-2" />
+            <path className="draw-path" d="M389 160c30-12 39-8 63 3" />
           </g>
           <g stroke="#494f47" strokeWidth="1.6">
-            <rect
-              x="52"
-              y="117"
-              width="139"
-              height="89"
-              rx="14"
-              fill="#f9edc3"
-              transform="rotate(-6 120 160)"
-            />
-            <rect
-              x="263"
-              y="111"
-              width="124"
-              height="100"
-              rx="45"
-              fill={color}
-            />
-            <rect
-              x="454"
-              y="121"
-              width="108"
-              height="82"
-              rx="12"
-              fill="#d9d2f2"
-              transform="rotate(5 508 160)"
-            />
+            <rect x="52" y="117" width="139" height="89" rx="14" fill="#f9edc3" transform="rotate(-6 120 160)" />
+            <rect x="263" y="111" width="124" height="100" rx="45" fill={color} style={{ transition: "fill .4s" }} />
+            <rect x="454" y="121" width="108" height="82" rx="12" fill="#d9d2f2" transform="rotate(5 508 160)" />
           </g>
-          <g
-            fill="#38453a"
-            textAnchor="middle"
-            fontFamily="Georgia, serif"
-            fontSize="23"
-            fontStyle="italic"
-          >
-            <text x="121" y="156">
-              what if…
-            </text>
-            <text x="325" y="169">
-              make it.
-            </text>
-            <text x="508" y="171">
-              ship it ↗
-            </text>
+          <g fill="#38453a" textAnchor="middle" fontFamily="Georgia, serif" fontSize="23" fontStyle="italic">
+            <text x="121" y="156">what if…</text>
+            <text x="325" y="169">make it.</text>
+            <text x="508" y="171">ship it ↗</text>
           </g>
-          <g
-            fill="#77786a"
-            textAnchor="middle"
-            fontFamily="Georgia, serif"
-            fontSize="14"
-            fontStyle="italic"
-          >
-            <text x="124" y="235">
-              a little curiosity
-            </text>
-            <text x="329" y="246">
-              a rough first sketch
-            </text>
-            <text x="504" y="234">
-              something real
-            </text>
-            <text x="310" y="63" fontSize="23" fill="#515447">
-              Big ideas start here.
-            </text>
+          <g fill="#77786a" textAnchor="middle" fontFamily="Georgia, serif" fontSize="14" fontStyle="italic">
+            <text x="124" y="235">a little curiosity</text>
+            <text x="329" y="246">a rough first sketch</text>
+            <text x="504" y="234">something real</text>
+            <text x="310" y="63" fontSize="23" fill="#515447">Big ideas start here.</text>
           </g>
-          <path
-            d="M237 73q83 11 161-4"
-            stroke="#afbe9c"
-            strokeWidth="2"
-            fill="none"
-          />
-          <path
-            d="m78 83 3-12m-12 7 12 1m442 175 3 12m-9-6 13-2"
-            stroke="#98aa86"
-            strokeWidth="2"
-          />
+          <path className="draw-path" d="M237 73q83 11 161-4" stroke="#afbe9c" strokeWidth="2" fill="none" />
         </svg>
         <div className="preview-bottom">
           <div className="color-picker">
-            {["#a4dfb7", "#f6c69d", "#b9b0e9"].map((c) => (
+            {swatches.map(([c, name]) => (
               <button
                 key={c}
-                aria-label={`Use ${c === "#a4dfb7" ? "green" : c === "#f6c69d" ? "peach" : "purple"} in sketch`}
+                aria-label={`Use ${name} in sketch`}
                 aria-pressed={color === c}
                 style={{ background: c }}
                 onClick={() => setColor(c)}
               />
             ))}
           </div>
-          <span>ONE CANVAS. ENDLESS POSSIBILITIES.</span>
-          <span>100% ⊕</span>
+          <span>TAP A COLOR · ONE CANVAS, ENDLESS IDEAS</span>
         </div>
       </div>
     </div>
   );
 }
+
 function NotesPreview() {
   const [text, setText] = useState(
     "A small idea can go a long way.\nLet’s build something together.",
@@ -197,19 +138,19 @@ function NotesPreview() {
       <WindowBar
         right={
           <>
-            <span className="status-dot" /> 2 here
+            <span className="pulse-dot" /> 2 here
           </>
         }
       >
-        realtimenote.com / room / hello
+        realtimenote.com/room/hello
       </WindowBar>
       <div className="notes-workspace">
         <div className="note-mini-label">
-          <span className="note-avatar">M</span> YOUR SIDE{" "}
-          <span className="live-label">INTERACTIVE DEMO</span>
+          <span className="note-avatar">M</span> YOUR SIDE
+          <span className="live-label">TRY TYPING</span>
         </div>
         <textarea
-          aria-label="Try the local text sharing demo"
+          aria-label="Type here to see the live sync demo"
           value={text}
           maxLength={150}
           onChange={(event) => setText(event.target.value)}
@@ -217,82 +158,95 @@ function NotesPreview() {
         />
         <div className="note-sync">
           <span />
-          LIVE IN THE OTHER TAB
+          SYNCING LIVE
           <span />
         </div>
         <div className="note-mini-label">
-          <span className="note-avatar friend">Y</span> THEIR SIDE{" "}
+          <span className="note-avatar friend">Y</span> THEIR SIDE
           <span className="synced">✓ In sync</span>
         </div>
         <div className="mirrored-note" aria-live="polite">
           {text || "Your words will appear here…"}
           <span className="note-cursor" />
         </div>
-        <p className="note-demo-hint">
-          Try typing above. This preview mirrors text locally.
-        </p>
       </div>
     </div>
   );
 }
-function SweepPreview() {
-  const [scanned, setScanned] = useState(false);
-  return (
-    <div className="sweep-preview product-preview">
-      <WindowBar right="⌘">AgentSweep</WindowBar>
-      <div className="sweep-workspace">
-        <div className="sweep-preview-heading">
-          <span className="eyebrow">A LITTLE ROOM TO CREATE</span>
-          <ProductIcon type="sweep" />
-        </div>
-        <h4>A clearer picture.</h4>
-        <p className="sweep-demo-label">ILLUSTRATIVE SCAN · EXAMPLE DATA</p>
-        <div className="storage-number">
-          32.8 <span>GB</span>
-          <small>across 4 AI tools</small>
-        </div>
-        <div className="storage-bar">
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-        <div className="storage-tools">
-          {[
-            ["O", "Ollama", "18.2", "ollama"],
-            ["C", "Cursor", "6.4", "cursor"],
-            ["✳", "Claude Code", "4.8", "claude"],
-            ["⌘", "Codex", "3.4", "codex"],
-          ].map(([icon, name, size, type]) => (
-            <div key={name}>
-              <span className={`tool-symbol ${type}`}>{icon}</span>
-              <span>{name}</span>
-              <span>{size} GB</span>
-            </div>
-          ))}
-        </div>
-        <div className="sweep-bottom">
-          <span>⌁ Everything stays on your Mac.</span>
-          <button onClick={() => setScanned(true)}>
-            {scanned ? "✓ Example scan complete" : "↻ Preview a scan"}
-          </button>
-        </div>
-        <span className="sr-only" role="status">
-          {scanned
-            ? "Example scan complete. This is illustrative data, not a scan of your device."
-            : ""}
-        </span>
+
+/** A real screenshot of a product's homepage inside a browser frame. */
+function screenshotPreview({ domain, url, src, alt, right }) {
+  return function ScreenshotPreview() {
+    return (
+      <div className="screenshot-preview product-preview">
+        <WindowBar right={right}>{domain}</WindowBar>
+        <a href={url} target="_blank" rel="noreferrer" tabIndex={-1}>
+          <img src={src} alt={alt} width="1600" height="1000" loading="lazy" decoding="async" />
+        </a>
       </div>
-    </div>
-  );
+    );
+  };
 }
+
+const RectoPreview = screenshotPreview({
+  domain: "rectocv.live",
+  url: "https://rectocv.live/",
+  src: "/products/rectocv.webp",
+  alt: "Recto homepage: The resume builder that never sees your data, above the live resume editor",
+  right: "A4 · PDF",
+});
+
+const PhysioPreview = screenshotPreview({
+  domain: "physiowithmonica.online",
+  url: "https://physiowithmonica.online/",
+  src: "/products/physiowithmonica.webp",
+  alt: "Physio with Monica homepage: Recovery, one movement at a time, with an illustrated Box Landing exercise card",
+  right: "EN / हिंदी",
+});
+
 const products = [
+  {
+    id: "recto",
+    type: "recto",
+    name: "Recto",
+    headline: (
+      <>
+        A resume builder that
+        <br />
+        <em>never sees your data.</em>
+      </>
+    ),
+    description:
+      "Pick one of six hand-set templates, write in a live-preview editor, and export a print-ready A4 PDF. No account, no watermark, no upload. Everything stays in your browser and works offline. Built with Nitin Kumar.",
+    features: ["6 templates", "ATS-safe Classic", "Offline-ready", "Free & open source"],
+    url: "https://rectocv.live/",
+    cta: "Build your resume",
+    domain: "rectocv.live",
+    Preview: RectoPreview,
+  },
+  {
+    id: "physio-with-monica",
+    type: "physio",
+    name: "Physio with Monica",
+    headline: (
+      <>
+        Recovery,
+        <br />
+        <em>one movement at a time.</em>
+      </>
+    ),
+    description:
+      "Free illustrated home-exercise guides by physiotherapist Monica Singh, written for patients and the families who help them, in English and हिंदी. Six guides, from knee replacement to tennis elbow, with clear safety gates and voice-guided sessions.",
+    features: ["6 guides · 78 exercises", "English + हिंदी", "Voice-guided", "Printable PDFs"],
+    url: "https://physiowithmonica.online/",
+    cta: "Start a guide",
+    domain: "physiowithmonica.online",
+    Preview: PhysioPreview,
+  },
   {
     id: "hello-drawing",
     type: "drawing",
     name: "Hello Drawing",
-    category: "THE CREATIVE ONE",
-    platform: "WEB APP",
     headline: (
       <>
         Less setup.
@@ -302,7 +256,7 @@ const products = [
     ),
     description:
       "A blank canvas for your next big idea. Sketch, draw, and think visually in a free online whiteboard that gets out of your way.",
-    features: ["No sign-up", "Saved in your browser", "Infinite possibilities"],
+    features: ["No sign-up", "Saved in your browser", "Infinite canvas"],
     url: "https://hellodrawing.com/",
     cta: "Make your first mark",
     domain: "hellodrawing.com",
@@ -312,8 +266,6 @@ const products = [
     id: "realtime-note",
     type: "notes",
     name: "RealTimeNote",
-    category: "THE CONNECTED ONE",
-    platform: "WEB APP",
     headline: (
       <>
         Your words.
@@ -329,117 +281,44 @@ const products = [
     domain: "realtimenote.com",
     Preview: NotesPreview,
   },
-  {
-    id: "agent-sweep",
-    type: "sweep",
-    name: "AgentSweep",
-    category: "THE TIDY ONE",
-    platform: "MAC APP",
-    headline: (
-      <>
-        Big ideas.
-        <br />
-        <em>Less baggage.</em>
-      </>
-    ),
-    description:
-      "Your AI tools create. Their clutter accumulates. See what’s taking up space on your Mac, understand what’s inside, and choose what stays.",
-    features: ["26 AI tools", "Local to your Mac", "Review before cleanup"],
-    url: "https://8080-agqu4klin73vwwocajlburtfcm.instabox.tech/",
-    cta: "Meet AgentSweep",
-    domain: "Explore the Mac app",
-    Preview: SweepPreview,
-  },
 ];
+
+export { products };
+
 export default function Projects() {
   return (
-    <section
-      className="work-section page-width"
-      id="work"
-      aria-labelledby="work-title"
-    >
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">
-            <span className="section-index">01 /</span> IDEAS INTO REALITY
-          </p>
-          <h2 id="work-title">
-            Small tools.
-            <br />
-            <span className="muted">Real possibilities.</span>
-          </h2>
-        </div>
-        <p>
-          Made out of curiosity.
-          <br />
-          Built to be used.
-          <br />
-          <span className="project-count">03 PRODUCTS IN THE WILD ↙</span>
-        </p>
-      </div>
-      <nav className="product-dock" aria-label="Jump to a product">
-        <span className="eyebrow">EXPLORE THE LINEUP</span>
-        <div>
-          {products.map((product) => (
-            <a key={product.id} href={`#${product.id}`}>
-              <ProductIcon type={product.type} />
-              <span>{product.name}</span>
-              <span className="dock-arrow">↘</span>
-            </a>
-          ))}
-        </div>
-      </nav>
+    <Section id="work" title="Products" aside={`${products.length} products · all live`}>
       <div className="project-list">
-        {products.map(({ Preview, ...product }, index) => (
-          <article
-            className={`project project-${product.type}`}
-            key={product.id}
-            id={product.id}
-          >
+        {products.map(({ Preview, ...product }) => (
+          <article className={`project project-${product.type}`} key={product.id} id={product.id}>
+            <div className="project-visual">
+              <Preview />
+            </div>
             <div className="project-information">
-              <div className="project-meta">
-                <span>
-                  0{index + 1} / {product.category}
-                </span>
-                <span>{product.platform}</span>
-              </div>
               <div className="product-name">
                 <ProductIcon type={product.type} />
                 <h3>{product.name}</h3>
+                <span className="live-badge">
+                  <span className="live-dot" /> Live
+                </span>
               </div>
               <p className="project-headline">{product.headline}</p>
               <p className="project-description">{product.description}</p>
-              <ul className="feature-tags">
+              <ul className="chip-list">
                 {product.features.map((feature) => (
                   <li key={feature}>{feature}</li>
                 ))}
               </ul>
-              <a
-                className="project-cta"
-                href={product.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {product.cta}
-                <span>↗</span>
-              </a>
-              <span className="project-domain">{product.domain}</span>
-            </div>
-            <div className="project-visual">
-              <Preview />
+              <div className="project-links">
+                <a className="btn btn-dark btn-sm" href={product.url} target="_blank" rel="noreferrer">
+                  {product.cta} ↗
+                </a>
+                <span className="project-domain">{product.domain}</span>
+              </div>
             </div>
           </article>
         ))}
       </div>
-      <a
-        href="https://github.com/MS170998"
-        target="_blank"
-        rel="noreferrer"
-        className="github-more"
-      >
-        <span>Always tinkering. Always learning.</span>
-        <span>More on GitHub ↗</span>
-      </a>
-    </section>
+    </Section>
   );
 }

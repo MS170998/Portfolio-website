@@ -1,67 +1,58 @@
-import { useAnimations, useGLTF } from "@react-three/drei";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Component, Suspense, useEffect, useRef, useState } from "react";
+import { Canvas, useFrame, useLoader } from "@react-three/fiber";
+import { Component, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { AnimationMixer } from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import spacemanScene from "../assets/3d/spaceman.glb";
 
 function Astronaut({ motionEnabled }) {
   const group = useRef();
-  const { scene, animations } = useGLTF(spacemanScene);
-  const { actions } = useAnimations(animations, group);
+  const { scene, animations } = useLoader(GLTFLoader, spacemanScene);
+  const mixer = useMemo(() => new AnimationMixer(scene), [scene]);
+
   useEffect(() => {
-    const action = actions.Idle || Object.values(actions)[0];
-    if (action) {
-      action.play();
-      action.paused = !motionEnabled;
-    }
-    return () => action?.stop();
-  }, [actions, motionEnabled]);
+    const clip = animations.find((a) => a.name === "Idle") || animations[0];
+    if (!clip) return undefined;
+    const action = mixer.clipAction(clip);
+    action.play();
+    return () => {
+      action.stop();
+      mixer.uncacheClip(clip);
+    };
+  }, [animations, mixer]);
+
   useFrame((state, delta) => {
     if (!group.current || !motionEnabled) return;
+    mixer.update(Math.min(delta, 0.1));
     const t = state.clock.elapsedTime;
-    const fall = Math.min(window.scrollY / Math.max(window.innerHeight, 1), 1);
     const smoothing = 1 - Math.exp(-3 * Math.min(delta, 0.1));
-    group.current.rotation.y +=
-      (2.2 + state.pointer.x * 0.16 - group.current.rotation.y) * smoothing;
-    group.current.rotation.x +=
-      (state.pointer.y * 0.1 - fall * 0.3 - group.current.rotation.x) *
-      smoothing;
-    group.current.rotation.z = Math.sin(t * 0.35) * 0.045 - fall * 0.22;
-    group.current.position.y = -0.5 + Math.sin(t * 0.65) * 0.08 - fall * 0.6;
+    group.current.rotation.y += (2.2 + state.pointer.x * 0.16 - group.current.rotation.y) * smoothing;
+    group.current.rotation.x += (state.pointer.y * 0.1 - group.current.rotation.x) * smoothing;
+    group.current.rotation.z = Math.sin(t * 0.35) * 0.045;
+    group.current.position.y = -0.5 + Math.sin(t * 0.65) * 0.08;
   });
+
   return (
-    <group
-      ref={group}
-      position={[0, -0.5, 0]}
-      scale={1.55}
-      rotation={[0, 2.2, -0.08]}
-    >
+    <group ref={group} position={[0, -0.5, 0]} scale={1.55} rotation={[0, 2.2, -0.08]}>
       <primitive object={scene} />
     </group>
   );
 }
+
 class SceneBoundary extends Component {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
   render() {
-    return this.state.failed ? (
-      <div className="scene-fallback">
-        <span>✳</span>
-        <p>A little curiosity goes a long way.</p>
-      </div>
-    ) : (
-      this.props.children
-    );
+    return this.state.failed ? null : this.props.children;
   }
 }
+
 export default function SpacemanCanvas({ motionEnabled = true }) {
   const container = useRef();
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) =>
-      setVisible(entry.isIntersecting),
-    );
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     if (container.current) observer.observe(container.current);
     return () => observer.disconnect();
   }, []);
@@ -72,15 +63,8 @@ export default function SpacemanCanvas({ motionEnabled = true }) {
           camera={{ position: [0, 0, 5], fov: 50 }}
           dpr={[1, 1.5]}
           frameloop={visible && motionEnabled ? "always" : "demand"}
-          gl={{ alpha: true, antialias: true }}
+          gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
         >
-          <ambientLight intensity={0.65} />
-          <directionalLight position={[5, 5, 5]} intensity={1.5} />
-          <hemisphereLight
-            color="#b1e1ff"
-            groundColor="#203548"
-            intensity={0.8}
-          />
           <Suspense fallback={null}>
             <Astronaut motionEnabled={motionEnabled} />
           </Suspense>
