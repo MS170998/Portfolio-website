@@ -36,7 +36,7 @@ export default function CommandPalette({ open, setOpen, toggleMotion, motionEnab
       })),
       { group: "Connect", label: "Copy email address", hint: email, run: copyEmail },
       { group: "Preferences", label: theme === "dark" ? "Switch to light theme" : "Switch to dark theme", run: toggleTheme },
-      { group: "Preferences", label: motionEnabled ? "Turn motion off" : "Turn motion on", run: toggleMotion },
+      { group: "Preferences", label: motionEnabled ? "Pause animations" : "Play animations", run: toggleMotion },
     ],
     [motionEnabled, toggleMotion, theme, toggleTheme],
   );
@@ -77,10 +77,7 @@ export default function CommandPalette({ open, setOpen, toggleMotion, motionEnab
   };
 
   const onKeyDown = (e) => {
-    if (e.key === "Tab") {
-      // The input is the only focusable element; options are reached with the arrow keys.
-      e.preventDefault();
-    } else if (e.key === "ArrowDown") {
+    if (e.key === "ArrowDown") {
       e.preventDefault();
       setIndex((i) => Math.min(i + 1, filtered.length - 1));
     } else if (e.key === "ArrowUp") {

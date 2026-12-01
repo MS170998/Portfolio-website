@@ -166,7 +166,7 @@ export function Icon({ name }) {
   );
 }
 
-export default function Hero({ motionEnabled }) {
+export default function Hero({ motionEnabled, toggleMotion }) {
   const idle = useIdle();
   return (
     <>
@@ -212,6 +212,9 @@ export default function Hero({ motionEnabled }) {
         <p className="tagline">
           Builds software that <RoleRotator motionEnabled={motionEnabled} />
         </p>
+        <button className="motion-toggle" onClick={toggleMotion}>
+          {motionEnabled ? "❚❚ Pause animations" : "▶ Play animations"}
+        </button>
       </section>
 
       <Section id="about" title="About">

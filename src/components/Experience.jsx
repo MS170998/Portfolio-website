@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { credentials, experiences, skillGroups } from "../data";
 import Section from "./Section";
 import SkillIcon from "./SkillIcon";
@@ -40,6 +40,28 @@ export function Stack() {
         ))}
       </div>
     </Section>
+  );
+}
+
+/** Collapsed text stays findable (Cmd/Ctrl-F) via hidden="until-found"; a match opens the row. */
+function Details({ id, open, onFound, children }) {
+  const ref = useRef(null);
+  // React 18 can only write hidden="" so the until-found value is set by hand.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (open) el.removeAttribute("hidden");
+    else el.setAttribute("hidden", "until-found");
+  }, [open]);
+  useEffect(() => {
+    const el = ref.current;
+    el.addEventListener("beforematch", onFound);
+    return () => el.removeEventListener("beforematch", onFound);
+  }, [onFound]);
+  return (
+    <div id={id} className="exp-details" ref={ref}>
+      {children}
+    </div>
   );
 }
 
@@ -93,7 +115,7 @@ export default function Experience() {
                     </div>
                   ))}
                 </div>
-                <div id={`exp-${index}`} className="exp-details" hidden={!open}>
+                <Details id={`exp-${index}`} open={open} onFound={() => setExpanded(index)}>
                   <ul>
                     {exp.details.map((d) => (
                       <li key={d}>{d}</li>
@@ -107,7 +129,7 @@ export default function Experience() {
                       ))}
                     </ul>
                   </div>
-                </div>
+                </Details>
               </div>
             </li>
           );
