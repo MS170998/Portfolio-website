@@ -14,7 +14,7 @@ export default function CommandPalette({ open, setOpen, toggleMotion, motionEnab
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const input = useRef();
-  const returnFocus = useRef(null);
+  const dialog = useRef(null);
 
   const commands = useMemo(
     () => [
@@ -50,25 +50,26 @@ export default function CommandPalette({ open, setOpen, toggleMotion, motionEnab
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((o) => !o);
-      } else if (e.key === "Escape") setOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [setOpen]);
 
+  // The native <dialog> handles the top layer, inert page, focus containment, Esc
+  // and focus return to the opener; we only sync its state with `open`.
   useEffect(() => {
-    if (!open) return undefined;
-    returnFocus.current = document.activeElement;
-    setQuery("");
-    setIndex(0);
-    input.current?.focus();
-    return () => {
-      // Put focus back where it was (the button or shortcut that opened the menu).
-      if (returnFocus.current instanceof HTMLElement) returnFocus.current.focus({ preventScroll: true });
-    };
+    const el = dialog.current;
+    if (!el) return;
+    if (open && !el.open) {
+      setQuery("");
+      setIndex(0);
+      el.showModal();
+      input.current?.focus();
+    } else if (!open && el.open) {
+      el.close();
+    }
   }, [open]);
-
-  if (!open) return null;
 
   const choose = (cmd) => {
     setOpen(false);
@@ -92,14 +93,17 @@ export default function CommandPalette({ open, setOpen, toggleMotion, motionEnab
 
   let lastGroup = null;
   return (
-    <div className="palette-backdrop" onMouseDown={() => setOpen(false)}>
-      <div
-        className="palette"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Command menu"
-        onMouseDown={(e) => e.stopPropagation()}
-      >
+    <dialog
+      ref={dialog}
+      className="palette"
+      aria-label="Command menu"
+      onClose={() => setOpen(false)}
+      onMouseDown={(e) => {
+        // A press on the backdrop targets the <dialog> itself, not its content.
+        if (e.target === e.currentTarget) setOpen(false);
+      }}
+    >
+      <div className="palette-body">
         <div className="palette-input">
           <span aria-hidden="true">❯</span>
           <input
@@ -145,6 +149,6 @@ export default function CommandPalette({ open, setOpen, toggleMotion, motionEnab
           })}
         </ul>
       </div>
-    </div>
+    </dialog>
   );
 }

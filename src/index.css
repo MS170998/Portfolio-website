@@ -168,6 +168,7 @@ input {
   width: min(var(--col), 100%);
   margin: 0 auto;
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--panel);
   border-inline: 1px solid var(--line);
   transition: background 0.3s, border-color 0.3s;
@@ -830,7 +831,7 @@ input {
   border: 1px solid var(--line-2);
   background: var(--panel);
   color: var(--muted);
-  transition: all 0.35s var(--ease);
+  transition: color 0.35s var(--ease), background-color 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease), transform 0.35s var(--ease);
 }
 .stage-label {
   font-size: 12px;
@@ -1576,33 +1577,38 @@ input {
 }
 
 /* ---------- Command palette ---------- */
-.palette-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 500;
+.palette {
+  width: min(560px, calc(100% - 32px));
+  max-height: 440px;
+  margin: 14vh auto 0;
+  padding: 0;
+  color: inherit;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  box-shadow: 0 30px 80px -20px #00000059;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.palette[open] {
+  animation: paletteIn 0.25s var(--ease) both;
+}
+.palette-body {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+.palette::backdrop {
   background: #0a0a0e61;
   backdrop-filter: blur(4px);
-  display: flex;
-  justify-content: center;
-  padding: 14vh 16px 16px;
+  overflow: hidden;
+  overscroll-behavior: contain;
   animation: fadeIn 0.2s ease both;
 }
 @keyframes fadeIn {
   from {
     opacity: 0;
   }
-}
-.palette {
-  width: min(560px, 100%);
-  max-height: 440px;
-  display: flex;
-  flex-direction: column;
-  border-radius: 14px;
-  border: 1px solid var(--line-2);
-  background: var(--panel);
-  box-shadow: 0 30px 80px -20px #00000059;
-  overflow: hidden;
-  animation: paletteIn 0.25s var(--ease) both;
 }
 @keyframes paletteIn {
   from {
